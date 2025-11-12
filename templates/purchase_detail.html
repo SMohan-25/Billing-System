@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Purchase #{{ purchase.id }}</h2>
+<p>Date: {{ purchase.date }}</p>
+<p>Customer ID: {{ purchase.customer_id }}</p>
+
+<table>
+  <thead><tr><th>Product</th><th>Qty</th><th>Price with tax</th></tr></thead>
+  <tbody>
+    {% for li in line_items %}
+      <tr>
+        <td>{{ li.product.name }}</td>
+        <td>{{ li.quantity }}</td>
+        <td>{{ "%.2f"|format(li.price_with_tax) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p><strong>Total:</strong> {{ "%.2f"|format(purchase.total_amount) }}</p>
+<p><strong>Paid:</strong> {{ "%.2f"|format(purchase.paid_amount) }}</p>
+<p><strong>Balance:</strong> {{ "%.2f"|format(purchase.balance) }}</p>
+
+<p><a href="/customers/{{ purchase.customer.email }}/purchases">Back to customer's purchases</a></p>
+<p><a href="/">Back to billing</a></p>
+{% endblock %}

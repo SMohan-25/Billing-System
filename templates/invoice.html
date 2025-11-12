@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    background-color: #fff;
+    font-family: Arial, sans-serif;
+  }
+
+  .page-wrapper {
+    width: 80%;
+    max-width: 900px;
+    margin: 30px auto;
+    border: 1px solid #ccc;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    background: #fafafa;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 1.8em;
+    margin-bottom: 20px;
+  }
+
+  hr {
+    margin-bottom: 25px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+  }
+
+  th, td {
+    border: 1px solid #333;
+    padding: 6px;
+    text-align: center;
+  }
+
+  th {
+    background: #f2f2f2;
+  }
+
+  .capitalize {
+    text-transform: capitalize;
+  }
+
+  .totals {
+    width: 60%;
+    margin: 0 auto;
+    line-height: 1.8em;
+  }
+
+  .totals td {
+    border: none;
+    text-align: right;
+    padding-right: 10px;
+  }
+
+  .balance {
+    font-weight: bold;
+  }
+
+  .denom-table {
+    width: 40%;
+    margin: 0 auto;
+    border-collapse: collapse;
+  }
+
+  .denom-table th, .denom-table td {
+    border: 1px solid #333;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  a {
+    color: purple;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="page-wrapper">
+  <h2>Billing Page</h2>
+  <hr>
+
+  <table border="1" cellspacing="0" cellpadding="6" width="90%" align="center" style="margin-bottom:10px;">
+    <tr>
+      <td><b>Customer Email:</b></td>
+      <td>{{ purchase.customer_email }}</td>
+    </tr>
+  </table>
+
+  <table border="1" cellspacing="0" cellpadding="6" width="100%" align="center">
+    <thead style="background:#f2f2f2;">
+      <tr>
+        <th>Product ID</th>
+        <th>Unit Price</th>
+        <th>Quantity</th>
+        <th>Purchase Price</th>
+        <th>Tax %</th>
+        <th>Tax Amount</th>
+        <th>Total Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set total_wo_tax = 0 %}
+      {% set total_tax = 0 %}
+      {% for li in line_items %}
+        {% set total_wo_tax = total_wo_tax + li.price_without_tax %}
+        {% set total_tax = total_tax + li.tax_amount %}
+        <tr>
+          <td class="capitalize">{{ li.product.product_id }}</td>
+          <td align="right">{{ "%.2f"|format(li.product.price) }}</td>
+          <td align="center">{{ li.quantity }}</td>
+          <td align="right">{{ "%.2f"|format(li.price_without_tax) }}</td>
+          <td align="center">{{ "%.2f"|format(li.product.tax_percentage) }}</td>
+          <td align="right">{{ "%.2f"|format(li.tax_amount) }}</td>
+          <td align="right">{{ "%.2f"|format(li.price_with_tax) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% set net_price = total_wo_tax + total_tax %}
+  {% set balance = purchase.paid_amount - net_price %}
+
+  <br>
+  <table class="totals">
+    <tr><td>Total price without tax:</td><td align="right">{{ "%.2f"|format(total_wo_tax) }}</td></tr>
+    <tr><td>Total tax payable:</td><td align="right">{{ "%.2f"|format(total_tax) }}</td></tr>
+    <tr><td>Net price of purchased items:</td><td align="right">{{ "%.2f"|format(net_price) }}</td></tr>
+    <tr><td>Cash paid by customer:</td><td align="right">{{ "%.2f"|format(purchase.paid_amount) }}</td></tr>
+    <tr class="balance"><td>Balance payable to customer:</td><td align="right"><b>{{ "%.2f"|format(balance) }}</b></td></tr>
+  </table>
+
+  {% if denominations %}
+  <br>
+  <h3 style="text-align:center;">Balance Denomination:</h3>
+  <table class="denom-table">
+    <tr><th>Denomination</th><th>Count</th></tr>
+    {% for d, c in denominations.items() %}
+      <tr><td align="center">{{ d }}</td><td align="center">{{ c }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <div class="footer">
+    <br>
+    <a href="/">⬅ Create Another Bill</a>
+  </div>
+</div>
+{% endblock %}

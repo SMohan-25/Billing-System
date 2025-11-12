@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    background-color: #fff;
+    font-family: Arial, sans-serif;
+  }
+
+  .page-wrapper {
+    width: 80%;
+    max-width: 900px;
+    margin: 30px auto;
+    border: 1px solid #ccc;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    background: #fafafa;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 1.8em;
+    margin-bottom: 20px;
+  }
+
+  fieldset {
+    border: 1px solid #000;
+    margin-bottom: 20px;
+    padding: 15px;
+  }
+
+  legend {
+    font-weight: bold;
+    font-size: 1.1em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+  }
+
+  th, td {
+    border: 1px solid #333;
+    padding: 6px;
+    text-align: center;
+  }
+
+  th {
+    background: #f2f2f2;
+  }
+
+  input[type="text"], input[type="number"], input[type="email"] {
+    width: 90%;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  input[name="product_id"] {
+    text-transform: capitalize;
+  }
+
+  .btn {
+    padding: 8px 15px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+
+  .btn:hover {
+    background-color: #45a049;
+  }
+
+  .btn-cancel {
+    background-color: #999;
+  }
+
+  .btn-cancel:hover {
+    background-color: #777;
+  }
+
+  .form-actions {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  hr {
+    margin: 15px 0;
+  }
+</style>
+
+<div class="page-wrapper">
+  <h2>Billing Page</h2>
+
+  <form id="billingForm" method="post" action="/generate">
+    <fieldset>
+      <legend>Customer Details</legend>
+      <label for="email"><b>Customer Email</b></label><br>
+      <input type="email" id="email" name="email" placeholder="Enter email" required>
+    </fieldset>
+
+    <fieldset id="productsSection">
+      <legend>Bill Section</legend>
+      <table id="productsTable">
+        <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Quantity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" name="product_id" placeholder="Enter product ID" required></td>
+            <td><input type="number" name="quantity" value="1" min="1" required></td>
+            <td><button type="button" class="btn btn-cancel" onclick="removeRow(this)">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="button" class="btn" onclick="addRow()">Add New</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Denominations</legend>
+      <table>
+        <thead>
+          <tr><th>Denomination (₹)</th><th>Count</th></tr>
+        </thead>
+        <tbody id="denomTableBody"></tbody>
+      </table>
+    </fieldset>
+
+    <div class="form-actions">
+      <label for="paid_amount"><b>Cash paid by customer (₹)</b></label><br>
+      <input type="number" id="paid_amount" name="paid_amount" required><br><br>
+      <button type="submit" class="btn">Generate Bill</button>
+      <button type="reset" class="btn btn-cancel">Cancel</button>
+    </div>
+
+    <input type="hidden" id="product_rows_json" name="product_rows_json">
+    <input type="hidden" id="denominations_json" name="denominations_json">
+  </form>
+</div>
+
+<script>
+  const defaultDenoms = {{ default_denoms|safe }};
+  const denomTableBody = document.getElementById('denomTableBody');
+  const sortedKeys = Object.keys(defaultDenoms).sort((a, b) => b - a);
+  for (const d of sortedKeys) {
+    denomTableBody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td>₹${d}</td>
+        <td><input type="number" name="denom_${d}" value="${defaultDenoms[d]}" min="0"></td>
+      </tr>
+    `);
+  }
+  function addRow() {
+    const row = `
+      <tr>
+        <td><input type="text" name="product_id" placeholder="Enter product ID" required></td>
+        <td><input type="number" name="quantity" value="1" min="1" required></td>
+        <td><button type="button" class="btn btn-cancel" onclick="removeRow(this)">Remove</button></td>
+      </tr>`;
+    document.querySelector("#productsTable tbody").insertAdjacentHTML("beforeend", row);
+  }
+  function removeRow(btn) {
+    btn.closest("tr").remove();
+  }
+  document.getElementById("billingForm").addEventListener("submit", function() {
+    const rows = Array.from(document.querySelectorAll("#productsTable tbody tr")).map(row => ({
+      product_id: row.querySelector("[name='product_id']").value.trim(),
+      quantity: parseInt(row.querySelector("[name='quantity']").value.trim() || "0")
+    }));
+    const denoms = {};
+    document.querySelectorAll("#denomTableBody tr").forEach(row => {
+      const denom = parseInt(row.cells[0].innerText.replace("₹", "").trim());
+      const count = parseInt(row.querySelector("input").value.trim() || "0");
+      denoms[denom] = count;
+    });
+    document.getElementById("product_rows_json").value = JSON.stringify(rows);
+    document.getElementById("denominations_json").value = JSON.stringify(denoms);
+  });
+</script>
+{% endblock %}

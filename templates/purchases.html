@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Purchases for {{ email }}</h2>
+{% if purchases %}
+  <table>
+    <thead><tr><th>ID</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>View</th></tr></thead>
+    <tbody>
+    {% for p in purchases %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.date }}</td>
+        <td>{{ "%.2f"|format(p.total_amount) }}</td>
+        <td>{{ "%.2f"|format(p.paid_amount) }}</td>
+        <td>{{ "%.2f"|format(p.balance) }}</td>
+        <td><a href="/purchases/{{ p.id }}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No purchases found for this customer.</p>
+{% endif %}
+<p><a href="/">Back to billing</a></p>
+{% endblock %}
